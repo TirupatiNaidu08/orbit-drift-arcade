@@ -1,12 +1,14 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Driftline Star Chains</title><link rel="stylesheet" href="style.css"></head>
-<body><main><header><span class="tag">ARCADE / 001</span><h1>Driftline Star Chains</h1><p>Collect stars in quick succession to build a score chain.</p></header>
-<div class="hud"><span>Score <b id="score">0</b></span><span>Lives <b id="lives">3</b></span><span>Chain <b id="chain">×1</b></span><span>Best <b id="best">0</b></span></div>
-<div class="stage"><canvas id="game" width="800" height="480" aria-label="Driftline Star Chains game field"></canvas>
-<div id="overlay"><h2 id="message">Ready to drift?</h2><button id="start">Start game</button></div></div>
-<div class="controls"><button id="pause">Pause</button><p>Move with arrow keys or WASD. Collect gold stars within 3 seconds of each other to multiply points. Violet obstacles break your chain.</p></div>
-<div class="touch" aria-label="Touch movement"><button data-key="left">←</button><button data-key="up">↑</button><button data-key="down">↓</button><button data-key="right">→</button></div>
-<footer>Driftline Star Chains · A small open-source arcade game</footer></main>
-<script src="engine.js"></script><script src="game.js"></script></body></html>
-
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101928"><title>Driftline · Phase Circuit</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><div><span class="tag">DRIFTLINE / ARCADE LAB</span><h1>Phase Circuit</h1></div><button id="pause">Pause</button></header>
+<div class="hud"><span>Score <b id="score">0</b></span><span>Shields <b id="lives">3</b></span><span>Chain <b id="chain">×1</b></span><span>Best <b id="best">0</b></span></div>
+<div class="stage"><canvas id="game" width="800" height="480" aria-label="Driftline game field"></canvas>
+<div id="overlay"><span class="tag">FLIGHT TRAINING</span><h2 id="message">Ready to phase?</h2><p>Collect stars. Phase through obstacles. Chain your points.</p><button id="start">Start game</button></div></div>
+<div class="panel"><div><span class="tag">FLIGHT CONTROLS</span><p id="hint">Move with WASD. Space activates phase.</p></div>
+<button id="pulse">Phase · ready</button></div>
+<div class="panel settings"><label for="layout">Keyboard layout</label><select id="layout"><option value="wasd">WASD</option><option value="arrows">Arrow keys</option><option value="ijkl">IJKL</option></select>
+<p>Touch or drag on the game field to steer on a touchscreen. Tap Phase to activate it.</p></div>
+<footer>Driftline · Phase Circuit / Open-source arcade</footer>
+</main><script src="engine.js"></script><script src="game.js"></script></body></html>

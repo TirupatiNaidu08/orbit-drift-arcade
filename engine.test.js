@@ -49,3 +49,21 @@ test("obstacles break the chain", () => {
   const next=step(s,{},.01);
   assert.equal(next.chain,0); assert.equal(next.chainTime,0); assert.equal(next.lives,2);
 });
+
+test("pulse grants brief phase and starts cooldown", () => {
+  const s=step(create(),{pulse:true},.01);
+  assert.equal(s.phase,.45); assert.equal(s.cooldown,4);
+  const next=step(s,{pulse:true},.05);
+  assert.ok(next.phase < s.phase); assert.ok(next.cooldown < s.cooldown);
+});
+test("phased player passes obstacles without losing a life", () => {
+  const s=create(); s.objects=[{x:s.x,y:s.y,radius:20,kind:"drift"}];
+  const next=step(s,{pulse:true},.01);
+  assert.equal(next.lives,3); assert.equal(next.objects[0].kind,"drift");
+});
+test("phase expires and can be activated again after cooldown", () => {
+  let s=step(create(),{pulse:true},.01);
+  for(let i=0;i<81;i++) s=step(s,{ },.05);
+  assert.equal(s.phase,0); assert.equal(s.cooldown,0);
+  assert.equal(step(s,{pulse:true},.01).phase,.45);
+});

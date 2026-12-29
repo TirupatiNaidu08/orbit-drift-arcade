@@ -1,33 +1,38 @@
-# Driftline Star Chains
+# Driftline · Phase Circuit
 
-A lightweight, responsive arcade game for the browser. Collect gold stars while steering around violet obstacles. The pace increases as your run progresses.
+A responsive browser arcade game. Collect stars to build a timed score chain and use a short phase pulse to pass through obstacles.
 
-## Play locally
+## Play
 
-Open `index.html` in a modern browser. No installation or account is needed.
+Open `index.html` in a modern browser and select Start game.
 
-- Move with arrow keys or WASD.
-- On touch screens, hold the directional buttons.
-- Select Pause to pause and Resume to continue.
-- Each star earns 100 points times your chain multiplier. Collect another star within 3 seconds to increase the multiplier, up to ×5. A collision breaks the chain. You have three lives.
-
-Your best score is stored locally when browser storage is available.
+- Choose WASD, arrow keys or IJKL in Keyboard layout.
+- Press Space or select Phase to phase for 0.45 seconds. The pulse recharges in 4 seconds.
+- On a touchscreen, drag on the game field in the direction you want to move. Use the Phase button with another finger.
+- Stars collected within 3 seconds increase the score multiplier up to ×5. A collision costs one shield and resets the chain.
+- Best scores are stored in the browser when local storage is available.
 
 ## Development
 
-The game uses plain HTML, CSS and JavaScript. `engine.js` contains the deterministic game rules. `game.js` handles drawing and input.
+The deterministic rules live in `engine.js`. Rendering and controls live in `game.js`.
 
-Run the automated engine tests with Node.js 18 or newer.
+Run tests with Node.js 18 or newer.
 
 ```sh
 node --test engine.test.js
+node --check game.js
 ```
+
+GitHub Actions runs these checks on pushes and pull requests.
+
+## Distribution
+
+This repository contains the web game. An Android app bundle, device testing, Play Console registration and store review are required for Google Play distribution.
 
 ## Contributing
 
-Issues and improvements are welcome. Add tests for changes to the game rules.
+Report bugs through GitHub Issues. Add automated tests for changes to the game rules.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
-

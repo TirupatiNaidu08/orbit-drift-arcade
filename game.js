@@ -3,6 +3,7 @@ const ctx = canvas.getContext("2d");
 const byId = id => document.getElementById(id);
 let state = Orbit.create(), running = false, last = 0, best = 0;
 const keys = {};
+let pulseRequested = false, pointer = null;
 try { best = Number(localStorage.getItem("orbit-best")) || 0; } catch {}
 byId("best").textContent = best;
 function draw() {
@@ -35,6 +36,10 @@ function draw() {
     ctx.restore();
   }
   ctx.save(); ctx.translate(state.x, state.y);
+  if (state.phase > 0) {
+    ctx.strokeStyle = "#ffd477"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0,0,22,0,Math.PI*2); ctx.stroke();
+  }
   ctx.shadowBlur = 18; ctx.shadowColor = "#85e5db"; ctx.fillStyle = "#85e5db";
   ctx.beginPath(); ctx.moveTo(16,0); ctx.lineTo(-10,-11); ctx.lineTo(-5,0); ctx.lineTo(-10,11); ctx.closePath(); ctx.fill();
   ctx.restore();
@@ -42,6 +47,8 @@ function draw() {
 function updateHud() {
   byId("chain").textContent = "×" + Math.max(1, state.chain) + (state.chainTime > 0 ? " · " + Math.ceil(state.chainTime) + "s" : "");
   byId("score").textContent = state.score; byId("lives").textContent = state.lives;
+  byId("pulse").textContent = state.cooldown > 0 ? "Phase · " + Math.ceil(state.cooldown) + "s" : "Phase · ready";
+  byId("pulse").disabled = !running || state.cooldown > 0;
   if (state.score > best) {
     best = state.score; byId("best").textContent = best;
     try { localStorage.setItem("orbit-best", String(best)); } catch {}
@@ -49,7 +56,10 @@ function updateHud() {
 }
 function frame(t) {
   if (running) {
-    if (last) state = Orbit.step(state, keys, (t-last)/1000);
+    if (last) {
+      state = Orbit.step(state, { ...keys, pulse: pulseRequested }, (t-last)/1000);
+      pulseRequested = false;
+    }
     last = t; updateHud();
     if (state.ended) {
       running = false; byId("overlay").hidden = false;
@@ -61,7 +71,7 @@ function frame(t) {
 }
 byId("start").addEventListener("click", () => {
   if (state.ended || !state.time) state = Orbit.create();
-  running = true; last = 0; byId("overlay").hidden = true;
+  running = true; last = 0; byId("overlay").hidden = true; byId("start").blur();
   byId("pause").textContent = "Pause"; updateHud();
 });
 function pause() {
@@ -71,19 +81,46 @@ function pause() {
   byId("start").textContent = "Resume"; byId("pause").textContent = "Paused";
 }
 byId("pause").addEventListener("click", pause);
-const mapping = { ArrowLeft:"left", a:"left", ArrowRight:"right", d:"right",
-  ArrowUp:"up", w:"up", ArrowDown:"down", s:"down" };
-window.addEventListener("keydown", e => {
-  const k = mapping[e.key]; if (k && running) { e.preventDefault(); keys[k] = true; }
-});
-window.addEventListener("keyup", e => { const k = mapping[e.key]; if (k) keys[k] = false; });
+const layouts = {
+  wasd: {w:"up",a:"left",s:"down",d:"right"},
+  arrows: {ArrowUp:"up",ArrowLeft:"left",ArrowDown:"down",ArrowRight:"right"},
+  ijkl: {i:"up",j:"left",k:"down",l:"right"}
+};
 function clearKeys() { for (const k of Object.keys(keys)) keys[k] = false; }
-window.addEventListener("blur", () => { clearKeys(); pause(); });
-document.querySelectorAll("[data-key]").forEach(button => {
-  const k = button.dataset.key;
-  button.addEventListener("pointerdown", e => { e.preventDefault(); keys[k] = true; button.setPointerCapture(e.pointerId); });
-  for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
-    button.addEventListener(event, () => { keys[k] = false; });
+function pulse() { if (running && !state.cooldown) pulseRequested = true; }
+byId("pulse").addEventListener("click", pulse);
+byId("layout").addEventListener("change", () => {
+  clearKeys();
+  const name = byId("layout").value;
+  byId("hint").textContent = "Move with " + (name === "arrows" ? "arrow keys" : name.toUpperCase()) + ". Space activates phase.";
 });
+window.addEventListener("keydown", e => {
+  if (e.target instanceof HTMLSelectElement) return;
+  if (e.code === "Space" && running) { e.preventDefault(); if (!e.repeat) pulse(); return; }
+  const k = layouts[byId("layout").value][e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (k && running) { e.preventDefault(); keys[k] = true; }
+});
+window.addEventListener("keyup", e => {
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  for (const layout of Object.values(layouts)) if (layout[key]) keys[layout[key]] = false;
+});
+function steer(e) {
+  if (!pointer || e.pointerId !== pointer.id) return;
+  clearKeys();
+  const dx=e.clientX-pointer.x, dy=e.clientY-pointer.y;
+  if (Math.abs(dx)>8) keys[dx>0?"right":"left"]=true;
+  if (Math.abs(dy)>8) keys[dy>0?"down":"up"]=true;
+}
+canvas.addEventListener("pointerdown", e => {
+  if (!running || e.pointerType === "mouse") return;
+  pointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove", steer);
+for (const event of ["pointerup","pointercancel","lostpointercapture"])
+  canvas.addEventListener(event, e => {
+    if (pointer && pointer.id === e.pointerId) { pointer=null; clearKeys(); }
+  });
+window.addEventListener("blur", () => { clearKeys(); pointer=null; pause(); });
 requestAnimationFrame(frame);
 
