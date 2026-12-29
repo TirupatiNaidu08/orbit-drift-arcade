@@ -1,0 +1,30 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const {create, step, WIDTH, HEIGHT, RADIUS} = require("./engine.js");
+test("initial state is playable", () => {
+  const s = create(); assert.equal(s.lives, 3); assert.equal(s.score, 0); assert.equal(s.ended, false);
+});
+test("seeded runs are repeatable", () => {
+  let a = create(42), b = create(42);
+  for (let i=0;i<100;i++) { a=step(a,{},.02); b=step(b,{},.02); }
+  assert.deepEqual(a,b);
+});
+test("movement stays inside the field", () => {
+  let s=create(); for(let i=0;i<200;i++) s=step(s,{left:true,up:true},.05);
+  assert.equal(s.x,RADIUS); assert.equal(s.y,RADIUS);
+  assert.ok(s.x <= WIDTH && s.y <= HEIGHT);
+});
+test("collecting a star adds score without losing a life", () => {
+  const s=create(); s.objects=[{x:s.x,y:s.y,radius:11,kind:"star"}];
+  const next=step(s,{},.01); assert.equal(next.score,100); assert.equal(next.lives,3);
+  assert.equal(s.objects.length,1);
+});
+test("last collision ends run", () => {
+  const s=create(); s.lives=1; s.objects=[{x:s.x,y:s.y,radius:20,kind:"drift"}];
+  const next=step(s,{},.01); assert.equal(next.lives,0); assert.equal(next.ended,true);
+  assert.equal(step(next,{},.01),next);
+});
+test("invalid time does not advance", () => {
+  const s=create(); assert.equal(step(s,{},NaN),s); assert.equal(step(s,{},0),s);
+});
+test("long frames are capped", () => assert.equal(step(create(),{},10).time,.05));
