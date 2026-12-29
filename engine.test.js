@@ -67,3 +67,21 @@ test("phase expires and can be activated again after cooldown", () => {
   assert.equal(s.phase,0); assert.equal(s.cooldown,0);
   assert.equal(step(s,{pulse:true},.01).phase,.45);
 });
+
+test("horizontal controls move forward and backward", () => {
+  const s=create();
+  assert.ok(step(s,{right:true},.05).x > s.x);
+  assert.ok(step(s,{left:true},.05).x < s.x);
+  assert.equal(step(s,{left:true},.05).facing,-1);
+});
+test("surge moves in facing direction and recharges", () => {
+  const s=step(create(),{left:true},.01);
+  const next=step(s,{surge:true},.05);
+  assert.ok(next.x < s.x); assert.equal(next.surgeCooldown,5);
+  assert.ok(step(next,{surge:true},.05).surge < next.surge);
+});
+test("levels advance and cap at five", () => {
+  const s={...create(),time:19.99};
+  assert.equal(step(s,{},.02).level,2);
+  assert.equal(step({...create(),time:100}, {},.01).level,5);
+});
