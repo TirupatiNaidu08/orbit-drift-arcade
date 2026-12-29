@@ -40,6 +40,7 @@ function draw() {
   ctx.restore();
 }
 function updateHud() {
+  byId("chain").textContent = "×" + Math.max(1, state.chain) + (state.chainTime > 0 ? " · " + Math.ceil(state.chainTime) + "s" : "");
   byId("score").textContent = state.score; byId("lives").textContent = state.lives;
   if (state.score > best) {
     best = state.score; byId("best").textContent = best;
@@ -85,3 +86,4 @@ document.querySelectorAll("[data-key]").forEach(button => {
     button.addEventListener(event, () => { keys[k] = false; });
 });
 requestAnimationFrame(frame);
+

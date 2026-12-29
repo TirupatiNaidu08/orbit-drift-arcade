@@ -1,11 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Orbit Drift</title><link rel="stylesheet" href="style.css"></head>
-<body><main><header><span class="tag">ARCADE / 001</span><h1>Orbit Drift</h1><p>Collect starlight. Navigate the drift.</p></header>
-<div class="hud"><span>Score <b id="score">0</b></span><span>Lives <b id="lives">3</b></span><span>Best <b id="best">0</b></span></div>
-<div class="stage"><canvas id="game" width="800" height="480" aria-label="Orbit Drift game field"></canvas>
+<title>Driftline Star Chains</title><link rel="stylesheet" href="style.css"></head>
+<body><main><header><span class="tag">ARCADE / 001</span><h1>Driftline Star Chains</h1><p>Collect stars in quick succession to build a score chain.</p></header>
+<div class="hud"><span>Score <b id="score">0</b></span><span>Lives <b id="lives">3</b></span><span>Chain <b id="chain">×1</b></span><span>Best <b id="best">0</b></span></div>
+<div class="stage"><canvas id="game" width="800" height="480" aria-label="Driftline Star Chains game field"></canvas>
 <div id="overlay"><h2 id="message">Ready to drift?</h2><button id="start">Start game</button></div></div>
-<div class="controls"><button id="pause">Pause</button><p>Move with arrow keys or WASD. Collect gold stars and avoid violet obstacles.</p></div>
+<div class="controls"><button id="pause">Pause</button><p>Move with arrow keys or WASD. Collect gold stars within 3 seconds of each other to multiply points. Violet obstacles break your chain.</p></div>
 <div class="touch" aria-label="Touch movement"><button data-key="left">←</button><button data-key="up">↑</button><button data-key="down">↓</button><button data-key="right">→</button></div>
-<footer>Orbit Drift · A small open-source arcade game</footer></main>
+<footer>Driftline Star Chains · A small open-source arcade game</footer></main>
 <script src="engine.js"></script><script src="game.js"></script></body></html>
+

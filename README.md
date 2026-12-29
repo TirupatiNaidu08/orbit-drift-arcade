@@ -1,4 +1,4 @@
-# Orbit Drift
+# Driftline Star Chains
 
 A lightweight, responsive arcade game for the browser. Collect gold stars while steering around violet obstacles. The pace increases as your run progresses.
 
@@ -9,7 +9,7 @@ Open `index.html` in a modern browser. No installation or account is needed.
 - Move with arrow keys or WASD.
 - On touch screens, hold the directional buttons.
 - Select Pause to pause and Resume to continue.
-- Each star earns 100 points. You have three lives.
+- Each star earns 100 points times your chain multiplier. Collect another star within 3 seconds to increase the multiplier, up to ×5. A collision breaks the chain. You have three lives.
 
 Your best score is stored locally when browser storage is available.
 
@@ -30,3 +30,4 @@ Issues and improvements are welcome. Add tests for changes to the game rules.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+

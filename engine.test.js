@@ -28,3 +28,24 @@ test("invalid time does not advance", () => {
   const s=create(); assert.equal(step(s,{},NaN),s); assert.equal(step(s,{},0),s);
 });
 test("long frames are capped", () => assert.equal(step(create(),{},10).time,.05));
+
+test("rapid stars build a capped score chain", () => {
+  let s = create();
+  for (let i=0;i<6;i++) {
+    s = {...s, objects:[{x:s.x,y:s.y,radius:11,kind:"star"}]};
+    s = step(s,{},.01);
+  }
+  assert.equal(s.chain,5);
+  assert.equal(s.score,2000);
+});
+test("chain expires after three seconds", () => {
+  let s = {...create(), chain:3, chainTime:.01};
+  s = step(s,{},.02);
+  assert.equal(s.chain,0); assert.equal(s.chainTime,0);
+});
+test("obstacles break the chain", () => {
+  const s = {...create(), chain:3, chainTime:2};
+  s.objects=[{x:s.x,y:s.y,radius:20,kind:"drift"}];
+  const next=step(s,{},.01);
+  assert.equal(next.chain,0); assert.equal(next.chainTime,0); assert.equal(next.lives,2);
+});
